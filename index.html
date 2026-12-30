@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameZone — Каталог инди-игр (GitHub Pages)</title>
+  <style>
+    :root {
+      --bg: #11131a;
+      --sidebar-bg: #181b25;
+      --card-bg: #1c202c;
+      --card-hover: #232838;
+      --accent: #fa5c5c;
+      --accent-hover: #ff7373;
+      --accent-2: #38bdf8;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #2a2f40;
+      --badge-bg: #272c3f;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 24px; background: var(--sidebar-bg); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100; gap: 16px; flex-wrap: wrap;
+    }
+    .header-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .logo { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.5px; color: var(--accent); cursor: pointer; }
+    .logo span { color: #fff; }
+    .search-box { width: 280px; max-width: 100%; }
+    .search-box input {
+      width: 100%; padding: 8px 14px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 6px; color: var(--text); font-size: 0.9rem; outline: none;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .user-badge {
+      font-size: 0.9rem; font-weight: 600; color: var(--accent-2);
+      background: var(--bg); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 16px; background: var(--accent); color: #fff; font-weight: 700;
+      font-size: 0.88rem; border: none; border-radius: 6px; cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--card-bg); border: 1px solid var(--border); color: var(--text); }
+    .btn-secondary:hover { background: var(--card-hover); }
+    .layout { display: grid; grid-template-columns: 230px 1fr; min-height: calc(100vh - 62px); }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      aside.sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+    aside.sidebar {
+      background: var(--sidebar-bg); border-right: 1px solid var(--border);
+      padding: 20px 16px; display: flex; flex-direction: column; gap: 24px;
+    }
+    .filter-group h4 {
+      font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--muted); margin-bottom: 10px; padding-left: 8px;
+    }
+    .filter-list { display: flex; flex-direction: column; gap: 2px; }
+    .filter-item {
+      background: transparent; border: none; color: #d1d5db; text-align: left;
+      padding: 7px 10px; border-radius: 6px; font-size: 0.9rem; cursor: pointer;
+    }
+    .filter-item:hover { background: var(--card-hover); color: #fff; }
+    .filter-item.active { background: rgba(250, 92, 92, 0.16); color: var(--accent); font-weight: 700; }
+    main.content { padding: 24px 28px 60px; max-width: 1280px; width: 100%; }
+    .catalog-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .catalog-header h1 { font-size: 1.65rem; font-weight: 800; }
+    .games-count { color: var(--muted); font-size: 0.9rem; }
+    .sort-bar {
+      display: flex; align-items: center; gap: 14px; padding-bottom: 14px;
+      border-bottom: 1px solid var(--border); margin-bottom: 24px; flex-wrap: wrap;
+    }
+    .sort-label { color: var(--muted); font-size: 0.88rem; }
+    .sort-btn {
+      background: none; border: none; color: var(--muted); font-size: 0.9rem;
+      font-weight: 600; cursor: pointer; padding-bottom: 4px; border-bottom: 2px solid transparent;
+    }
+    .sort-btn:hover { color: var(--text); }
+    .sort-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+    .game-card {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+      overflow: hidden; display: flex; flex-direction: column; cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .game-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .game-cover { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: #1f2433; }
+    .cover-placeholder {
+      width: 100%; aspect-ratio: 16 / 10; display: flex; align-items: center;
+      justify-content: center; font-size: 2.4rem; color: rgba(255,255,255,0.85); font-weight: 800;
+    }
+    .card-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+    .card-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .game-title { font-size: 1rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .price-badge {
+      font-size: 0.72rem; font-weight: 700; background: var(--badge-bg);
+      color: #d1d5db; padding: 2px 7px; border-radius: 4px; white-space: nowrap;
+    }
+    .game-tagline {
+      font-size: 0.84rem; color: var(--muted);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .game-author { font-size: 0.8rem; color: #9ca3af; margin-top: 2px; }
+    .game-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: auto; padding-top: 8px; font-size: 0.78rem; color: var(--muted);
+    }
+    .genre-tag { color: #cbd5e1; background: rgba(255,255,255,0.06); padding: 2px 7px; border-radius: 4px; }
+    .platforms { display: flex; gap: 5px; font-size: 0.82rem; }
+    .empty-state {
+      grid-column: 1 / -1; text-align: center; padding: 48px 20px;
+      background: var(--card-bg); border: 1px dashed var(--border); border-radius: 8px; color: var(--muted);
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px; overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--sidebar-bg); border: 1px solid var(--border); border-radius: 10px;
+      width: 100%; max-width: 540px; padding: 26px; position: relative; max-height: 92vh; overflow-y: auto;
+    }
+    .modal.modal-wide { max-width: 720px; }
+    .modal-close {
+      position: absolute; top: 12px; right: 16px; background: none; border: none;
+      color: var(--muted); font-size: 1.6rem; cursor: pointer;
+    }
+    .modal-close:hover { color: #fff; }
+    .modal h2 { font-size: 1.35rem; margin-bottom: 6px; }
+    .modal-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
+    .form-grid { display: grid; gap: 12px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+    label.field-label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 0.9rem; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .checkbox-row { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.88rem; color: #d1d5db; }
+    .checkbox-row label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+    .detail-cover { width: 100%; max-height: 300px; object-fit: cover; border-radius: 8px; margin-bottom: 16px; display: block; }
+    .detail-meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; font-size: 0.88rem; color: var(--muted); }
+    .detail-desc { color: #e5e7eb; font-size: 0.95rem; margin-bottom: 18px; white-space: pre-wrap; }
+    .file-info-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--muted); margin-left: 10px; }
+    .reactions { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; padding: 14px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .react-btn {
+      background: var(--card-bg); border: 1px solid var(--border); color: var(--text);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.88rem; display: flex; align-items: center; gap: 5px;
+    }
+    .react-btn:hover { border-color: var(--accent); }
+    .comments-section h4 { font-size: 0.95rem; margin-bottom: 10px; color: var(--accent-2); }
+    .comment-list { display: grid; gap: 8px; margin-bottom: 12px; }
+    .comment-item { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; font-size: 0.88rem; }
+    .comment-author { font-weight: 700; color: var(--accent); margin-right: 6px; }
+    .comment-form { display: flex; gap: 8px; }
+    .comment-form input { flex: 1; }
+    .modal-switch { display: flex; gap: 8px; margin-bottom: 16px; }
+    .modal-switch button { flex: 1; }
+    .error-msg { color: #f87171; font-size: 0.86rem; display: none; }
+    .json-output {
+      background: var(--bg); border: 1px solid var(--accent-2); border-radius: 6px;
+      padding: 12px; font-family: monospace; font-size: 0.8rem; color: #e5e7eb;
+      white-space: pre-wrap; word-break: break-word; max-height: 200px; overflow-y: auto; display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-left">
+      <div class="logo" onclick="resetFilters()">🎮 Game<span>Zone</span></div>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Поиск игр, авторов, тегов..." oninput="renderGames()" />
+      </div>
+    </div>
+    <div class="header-right" id="headerRight"></div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="filter-group">
+        <h4>Платформа</h4>
+        <div class="filter-list" id="platformFilters"></div>
+      </div>
+      <div class="filter-group">
+        <h4>Жанр</h4>
+        <div class="filter-list" id="genreFilters"></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="catalog-header">
+        <h1 id="catalogTitle">Популярные инди-игры</h1>
+        <span class="games-count" id="gamesCount"></span>
+      </div>
+
+      <div class="sort-bar">
+        <span class="sort-label">Сортировка:</span>
+        <button class="sort-btn active" id="sort-popular" onclick="setSort('popular')">Популярные</button>
+        <button class="sort-btn" id="sort-new" onclick="setSort('new')">Свежие</button>
+        <button class="sort-btn" id="sort-discussed" onclick="setSort('discussed')">Обсуждаемые</button>
+      </div>
+
+      <div class="games-grid" id="gamesGrid"></div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal modal-wide">
+      <button class="modal-close" onclick="closeDetailModal()">×</button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="publishModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closePublishModal()">×</button>
+      <h2>Добавить игру в GitHub</h2>
+      <p class="modal-sub">Заполни карточку и скопируй готовый блок в файл <code>games.json</code> в вашем репозитории на GitHub (а сам файл игры закинь в папку <code>games/</code>).</p>
+      <form id="gameForm" class="form-grid">
+        <div class="form-row">
+          <div>
+            <label class="field-label">Название игры *</label>
+            <input type="text" id="gameTitle" placeholder="Например: Pixel Dungeon" required />
+          </div>
+          <div>
+            <label class="field-label">Жанр</label>
+            <select id="gameGenre">
+              <option value="Платформер">Платформер</option>
+              <option value="Экшен">Экшен</option>
+              <option value="Хоррор">Хоррор</option>
+              <option value="Головоломка">Головоломка</option>
+              <option value="RPG">RPG</option>
+              <option value="Шутер">Шутер</option>
+              <option value="Аркада">Аркада</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Короткий слоган *</label>
+          <input type="text" id="gameTagline" placeholder="Одно предложение о главной фишке игры" required />
+        </div>
+        <div>
+          <label class="field-label">Полное описание *</label>
+          <textarea id="gameDesc" rows="3" placeholder="Сюжет, управление, особенности..." required></textarea>
+        </div>
+        <div class="form-row">
+          <div>
+            <label class="field-label">Имя файла в папке games/</label>
+            <input type="text" id="gameFileName" placeholder="my-game.zip" />
+          </div>
+          <div>
+            <label class="field-label">Размер файла</label>
+            <input type="text" id="gameFileSize" placeholder="15 МБ" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Платформы</label>
+          <div class="checkbox-row">
+            <label><input type="checkbox" name="platform" value="Web" checked /> 🌐 Web</label>
+            <label><input type="checkbox" name="platform" value="Windows" /> 🪟 Windows</label>
+            <label><input type="checkbox" name="platform" value="Android" /> 🤖 Android</label>
+            <label><input type="checkbox" name="platform" value="Linux" /> 🐧 Linux</label>
+          </div>
+        </div>
+        <button type="submit" class="btn">Сгенерировать код для games.json</button>
+        <div class="json-output" id="jsonOutput"></div>
+        <button type="button" class="btn btn-secondary" id="copyJsonBtn" style="display:none;" onclick="copyGeneratedJson()">📋 Скопировать JSON</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeAuthModal()">×</button>
+      <h2 id="modalTitle">Регистрация в GameZone</h2>
+      <p class="modal-sub" id="modalSub">Создай локальный аккаунт, чтобы добавлять игры.</p>
+      <div class="modal-switch">
+        <button type="button" class="btn" id="switchRegister" onclick="setAuthMode('register')">Регистрация</button>
+        <button type="button" class="btn btn-secondary" id="switchLogin" onclick="setAuthMode('login')">Вход</button>
+      </div>
+      <form id="authForm" class="form-grid">
+        <input type="text" id="authUsername" placeholder="Никнейм" required />
+        <input type="password" id="authPassword" placeholder="Пароль (от 4 символов)" required minlength="4" />
+        <div class="error-msg" id="authError"></div>
+        <button type="submit" class="btn" id="authSubmitBtn">Создать аккаунт</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let users = JSON.parse(localStorage.getItem('gz_users')) || [];
+    let currentUser = JSON.parse(localStorage.getItem('gz_current_user')) || null;
+    let localReactions = JSON.parse(localStorage.getItem('gz_gh_reactions')) || {};
+    let localComments = JSON.parse(localStorage.getItem('gz_gh_comments')) || {};
+
+    let authMode = 'register';
+    let openPublishAfterAuth = false;
+    let activeGenre = 'Все';
+    let activePlatform = 'Все';
+    let activeSort = 'popular';
+    let openGameId = null;
+    let games = [];
+
+    const genres = ['Все', 'Платформер', 'Экшен', 'Хоррор', 'Головоломка', 'RPG', 'Шутер', 'Аркада'];
+    const platforms = ['Все', 'Web', 'Windows', 'Android', 'Linux'];
+    const platformIcons = { Web: '🌐', Windows: '🪟', Android: '🤖', Linux: '🐧' };
+    const gradients = [
+      'linear-gradient(135deg, #4f46e5, #06b6d4)',
+      'linear-gradient(135deg, #db2777, #7c3aed)',
+      'linear-gradient(135deg, #059669, #0284c7)',
+      'linear-gradient(135deg, #ea580c, #be123c)'
+    ];
+
+    function saveLocal() {
+      localStorage.setItem('gz_users', JSON.stringify(users));
+      localStorage.setItem('gz_current_user', JSON.stringify(currentUser));
+      localStorage.setItem('gz_gh_reactions', JSON.stringify(localReactions));
+      localStorage.setItem('gz_gh_comments', JSON.stringify(localComments));
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text || '';
+      return div.innerHTML;
+    }
+
+    async function loadGames() {
+      try {
+        const res = await fetch('games.json?v=' + Date.now());
+        if (!res.ok) throw new Error('Не найден games.json');
+        games = await res.json();
+      } catch (e) {
+        games = [];
+        document.getElementById('gamesGrid').innerHTML =
+          `<div class="empty-state">Не удалось загрузить <code>games.json</code>. Убедись, что файл лежит рядом с <code>index.html</code> в репозитории GitHub.</div>`;
+        return;
+      }
+      renderGames();
+    }
+
+    function getReactions(id) {
+      return localReactions[id] || { '🔥': 0, '❤️': 0, '👍': 0, '🎮': 0 };
+    }
+
+    function getComments(id) {
+      return localComments[id] || [];
+    }
+
+    function renderHeaderRight() {
+      const el = document.getElementById('headerRight');
+      if (currentUser) {
+        el.innerHTML = `
+          <button class="btn" onclick="openPublishModal()">+ Добавить игру</button>
+          <span class="user-badge">👤 ${escapeHtml(currentUser.username)}</span>
+          <button class="btn btn-secondary" onclick="logout()">Выйти</button>
+        `;
+      } else {
+        el.innerHTML = `
+          <button class="btn btn-secondary" onclick="openAuthModal('login')">Вход</button>
+          <button class="btn" onclick="openAuthModal('register')">Регистрация</button>
+        `;
+      }
+    }
+
+    function openPublishModal() {
+      if (!currentUser) {
+        openPublishAfterAuth = true;
+        openAuthModal('register', 'Чтобы добавить игру, сначала зарегистрируйся или войди.');
+        return;
+      }
+      document.getElementById('jsonOutput').style.display = 'none';
+      document.getElementById('copyJsonBtn').style.display = 'none';
+      document.getElementById('publishModal').classList.add('open');
+    }
+    function closePublishModal() { document.getElementById('publishModal').classList.remove('open'); }
+    function openAuthModal(mode = 'register', msg = '') {
+      setAuthMode(mode);
+      if (msg) document.getElementById('modalSub').textContent = msg;
+      document.getElementById('authModal').classList.add('open');
+    }
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.remove('open');
+      document.getElementById('authError').style.display = 'none';
+      openPublishAfterAuth = false;
+    }
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('authError').style.display = 'none';
+      if (mode === 'register') {
+        document.getElementById('modalTitle').textContent = 'Регистрация в GameZone';
+        document.getElementById('authSubmitBtn').textContent = 'Создать аккаунт';
+        document.getElementById('switchRegister').className = 'btn';
+        document.getElementById('switchLogin').className = 'btn btn-secondary';
+      } else {
+        document.getElementById('modalTitle').textContent = 'Вход в GameZone';
+        document.getElementById('authSubmitBtn').textContent = 'Войти';
+        document.getElementById('switchRegister').className = 'btn btn-secondary';
+        document.getElementById('switchLogin').className = 'btn';
+      }
+    }
+
+    document.getElementById('authForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('authUsername').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const errEl = document.getElementById('authError');
+      if (authMode === 'register') {
+        if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+          errEl.textContent = 'Этот никнейм уже занят.';
+          errEl.style.display = 'block';
+          return;
+        }
+        users.push({ username, password });
+        currentUser = { username };
+      } else {
+        const found = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+        if (!found) {
+          errEl.textContent = 'Неверный никнейм или пароль.';
+          errEl.style.display = 'block';
+          return;
+        }
+        currentUser = { username: found.username };
+      }
+      saveLocal();
+      renderHeaderRight();
+      const goPublish = openPublishAfterAuth;
+      closeAuthModal();
+      e.target.reset();
+      if (goPublish) openPublishModal();
+    });
+
+    function logout() { currentUser = null; saveLocal(); renderHeaderRight(); }
+
+    document.getElementById('gameForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fileName = document.getElementById('gameFileName').value.trim();
+      const checkedPlatforms = Array.from(document.querySelectorAll('input[name="platform"]:checked')).map(cb => cb.value);
+      const obj = {
+        id: 'game-' + Date.now(),
+        title: document.getElementById('gameTitle').value.trim(),
+        genre: document.getElementById('gameGenre').value,
+        author: currentUser ? currentUser.username : 'Автор',
+        tagline: document.getElementById('gameTagline').value.trim(),
+        desc: document.getElementById('gameDesc').value.trim(),
+        fileUrl: fileName ? 'games/' + fileName : '',
+        fileName: fileName,
+        fileSize: document.getElementById('gameFileSize').value.trim(),
+        cover: '',
+        gradient: gradients[Math.floor(Math.random() * gradients.length)],
+        platforms: checkedPlatforms.length ? checkedPlatforms : ['Web'],
+        createdAt: Date.now()
+      };
+      const out = document.getElementById('jsonOutput');
+      out.textContent = JSON.stringify(obj, null, 2) + ',';
+      out.style.display = 'block';
+      document.getElementById('copyJsonBtn').style.display = 'inline-flex';
+    });
+
+    function copyGeneratedJson() {
+      const text = document.getElementById('jsonOutput').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('copyJsonBtn');
+        btn.textContent = '✅ Скопировано! Вставь в games.json на GitHub';
+        setTimeout(() => { btn.textContent = '📋 Скопировать JSON'; }, 2500);
+      });
+    }
+
+    function resetFilters() {
+      activeGenre = 'Все'; activePlatform = 'Все'; activeSort = 'popular';
+      document.getElementById('searchInput').value = '';
+      ['popular', 'new', 'discussed'].forEach(k => document.getElementById('sort-' + k).classList.toggle('active', k === 'popular'));
+      renderFilters(); renderGames();
+    }
+    function setGenre(g) { activeGenre = g; renderFilters(); renderGames(); }
+    function setPlatform(p) { activePlatform = p; renderFilters(); renderGames(); }
+    function setSort(s) {
+      activeSort = s;
+      ['popular', 'new', 'discussed'].forEach(k => document.getElementById('sort-' + k).classList.toggle('active', k === s));
+      renderGames();
+    }
+
+    function renderFilters() {
+      document.getElementById('platformFilters').innerHTML = platforms.map(p => `
+        <button class="filter-item ${activePlatform === p ? 'active' : ''}" onclick="setPlatform('${p}')">
+          ${p === 'Все' ? 'Все платформы' : (platformIcons[p] || '') + ' ' + p}
+        </button>`).join('');
+      document.getElementById('genreFilters').innerHTML = genres.map(g => `
+        <button class="filter-item ${activeGenre === g ? 'active' : ''}" onclick="setGenre('${g}')">
+          ${g === 'Все' ? 'Все жанры' : g}
+        </button>`).join('');
+    }
+
+    function totalReactions(id) {
+      return Object.values(getReactions(id)).reduce((a, b) => a + Number(b || 0), 0);
+    }
+
+    function renderGames() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      let list = games.filter(g => {
+        const matchGenre = activeGenre === 'Все' || g.genre === activeGenre;
+        const matchPlatform = activePlatform === 'Все' || (g.platforms || []).includes(activePlatform);
+        const matchQuery = !query || g.title.toLowerCase().includes(query) || g.author.toLowerCase().includes(query) || g.tagline.toLowerCase().includes(query);
+        return matchGenre && matchPlatform && matchQuery;
+      });
+      if (activeSort === 'popular') list.sort((a, b) => totalReactions(b.id) - totalReactions(a.id));
+      else if (activeSort === 'new') list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      else if (activeSort === 'discussed') list.sort((a, b) => getComments(b.id).length - getComments(a.id).length);
+
+      document.getElementById('gamesCount').textContent = `(${list.length} игр)`;
+      const grid = document.getElementById('gamesGrid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty-state">Игры по выбранным фильтрам не найдены.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(g => {
+        const coverHTML = g.cover
+          ? `<img class="game-cover" src="${escapeHtml(g.cover)}" alt="${escapeHtml(g.title)}" />`
+          : `<div class="cover-placeholder" style="background: ${g.gradient || gradients[0]};">${escapeHtml(g.title.charAt(0).toUpperCase())}</div>`;
+        const icons = (g.platforms || []).map(p => `<span title="${p}">${platformIcons[p] || ''}</span>`).join('');
+        return `
+          <article class="game-card" onclick="openDetailModal('${g.id}')">
+            ${coverHTML}
+            <div class="card-body">
+              <div class="card-title-row">
+                <div class="game-title">${escapeHtml(g.title)}</div>
+                <span class="price-badge">Бесплатно</span>
+              </div>
+              <div class="game-tagline">${escapeHtml(g.tagline)}</div>
+              <div class="game-author">${escapeHtml(g.author)}</div>
+              <div class="game-meta">
+                <span class="genre-tag">${escapeHtml(g.genre)}</span>
+                <div class="platforms">${icons}</div>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function openDetailModal(id) { openGameId = id; renderDetailModal(); document.getElementById('detailModal').classList.add('open'); }
+    function closeDetailModal() { openGameId = null; document.getElementById('detailModal').classList.remove('open'); }
+
+    function renderDetailModal() {
+      const g = games.find(x => x.id === openGameId);
+      if (!g) return;
+      const coverHTML = g.cover
+        ? `<img class="detail-cover" src="${escapeHtml(g.cover)}" alt="${escapeHtml(g.title)}" />`
+        : `<div class="detail-cover cover-placeholder" style="background: ${g.gradient || gradients[0]}; height: 220px;">${escapeHtml(g.title)}</div>`;
+      const actionHTML = g.fileUrl
+        ? `<a href="${escapeHtml(g.fileUrl)}" download="${escapeHtml(g.fileName || 'game.zip')}" class="btn">⬇ Скачать файл</a>
+           <span class="file-info-badge">📎 ${escapeHtml(g.fileName)} ${g.fileSize ? '(' + escapeHtml(g.fileSize) + ')' : ''}</span>`
+        : `<span class="price-badge">Файл ещё не загружен в games/</span>`;
+      const r = getReactions(g.id);
+      const reactionsHTML = Object.entries(r).map(([emoji, count]) => `
+        <button class="react-btn" onclick="addReaction('${g.id}', '${emoji}')"><span>${emoji}</span> <span>${count}</span></button>`).join('');
+      const comments = getComments(g.id);
+      const commentsHTML = comments.length
+        ? comments.map(c => `<div class="comment-item"><span class="comment-author">${escapeHtml(c.author)}:</span><span>${escapeHtml(c.text)}</span></div>`).join('')
+        : `<div class="comment-item" style="color: var(--muted);">Пока нет комментариев — будь первым!</div>`;
+
+      document.getElementById('detailContent').innerHTML = `
+        ${coverHTML}
+        <h2>${escapeHtml(g.title)}</h2>
+        <div class="detail-meta">
+          <span class="genre-tag">${escapeHtml(g.genre)}</span>
+          <span>Автор: <strong>${escapeHtml(g.author)}</strong></span>
+          <span>${(g.platforms || []).map(p => (platformIcons[p] || '') + ' ' + p).join(' · ')}</span>
+        </div>
+        <p class="detail-desc">${escapeHtml(g.desc)}</p>
+        <div>${actionHTML}</div>
+        <div class="reactions">${reactionsHTML}</div>
+        <div class="comments-section">
+          <h4>Комментарии (${comments.length})</h4>
+          <div class="comment-list">${commentsHTML}</div>
+          <form class="comment-form" onsubmit="addComment(event, '${g.id}')">
+            <input type="text" name="commentText" placeholder="${currentUser ? 'Напиши комментарий...' : 'Комментарий от имени Гостя...'}" required />
+            <button type="submit" class="btn">Отправить</button>
+          </form>
+        </div>`;
+    }
+
+    function addReaction(id, emoji) {
+      const r = { ...getReactions(id) };
+      r[emoji] = (Number(r[emoji]) || 0) + 1;
+      localReactions[id] = r;
+      saveLocal(); renderDetailModal(); renderGames();
+    }
+    function addComment(event, id) {
+      event.preventDefault();
+      const text = event.target.commentText.value.trim();
+      if (!text) return;
+      if (!localComments[id]) localComments[id] = [];
+      localComments[id].push({ author: currentUser ? currentUser.username : 'Гость', text });
+      saveLocal(); renderDetailModal(); renderGames();
+    }
+
+    renderHeaderRight();
+    renderFilters();
+    loadGames();
+  </script>
+</body>
+</html>

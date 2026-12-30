@@ -1,0 +1,38 @@
+[
+  {
+    "id": "game-1",
+    "title": "Neon Runner",
+    "genre": "Платформер",
+    "author": "GameZone Team",
+    "tagline": "Скоростной киберпанк-платформер с прыжками по стенам.",
+    "desc": "Промчись через 15 неоновых уровней, уворачивайся от лазеров и ставь рекорды времени!\n\nУправление: WASD / Стрелки, Пробел — прыжок.",
+    "fileUrl": "",
+    "fileName": "neon-runner.zip",
+    "fileSize": "12 МБ",
+    "cover": "",
+    "gradient": "linear-gradient(135deg, #4f46e5, #06b6d4)",
+    "platforms": [
+      "Web",
+      "Windows"
+    ],
+    "createdAt": 1735500000000
+  },
+  {
+    "id": "game-2",
+    "title": "Dark Corridor",
+    "genre": "Хоррор",
+    "author": "NightDev",
+    "tagline": "Выберись из заброшенной станции, пока не села батарейка фонаря.",
+    "desc": "Короткий атмосферный инди-хоррор на 20 минут. Слушай шаги и не оглядывайся.",
+    "fileUrl": "",
+    "fileName": "dark-corridor.zip",
+    "fileSize": "25 МБ",
+    "cover": "",
+    "gradient": "linear-gradient(135deg, #7f1d1d, #1e1b4b)",
+    "platforms": [
+      "Windows",
+      "Linux"
+    ],
+    "createdAt": 1735400000000
+  }
+]
